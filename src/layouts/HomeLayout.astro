@@ -1,0 +1,51 @@
+---
+import BaseHead from "@/components/general/BaseHead.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+const { title, description } = Astro.props;
+---
+
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <BaseHead title={title} description={description} />
+    </head>
+
+    <body
+        class="bg-zinc-100 min-h-screen flex flex-col 2xl:max-w-screen-xl mx-auto selection:bg-black selection:text-white"
+    >
+        <div class="fade-in-nav transition-all duration-300">
+            <Header />
+        </div>
+
+        <main class="flex-grow">
+            <slot />
+        </main>
+
+        <Footer />
+    </body>
+
+    <style>
+		@keyframes fadeInNav {
+			0% {
+				opacity: 0;
+				transform: translateY(-30px);
+			}
+
+			50% {
+				opacity: 0;
+				transform: translateY(-30px);
+			}
+
+			100% {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+			.fade-in-nav {
+				animation: fadeInNav 1.3s ease;
+			}
+    </style>
+</html>

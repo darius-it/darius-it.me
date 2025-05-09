@@ -1,0 +1,73 @@
+---
+import SocialAppProtoImg from "@/assets/social_app_proto.png";
+import FSIWebsiteImg from "@/assets/fsi_website_preview.png";
+import AnibeaverImg from "@/assets/anibeaver_preview.png";
+import FlowmodoroImg from "@/assets/flowmodoro_app_screenshots.png";
+
+import { Image } from "astro:assets";
+
+const projects = [
+  { title: "Social App Prototype", image: SocialAppProtoImg, link: "#" },
+  { title: "Fachschaft Website", image: FSIWebsiteImg, link: "#" },
+  { title: "Anime Tracker App", image: AnibeaverImg, link: "#" },
+  { title: "Flowmodoro Timer App", image: FlowmodoroImg, link: "#" },
+];
+---
+
+<section class="scroll-mt-24" id="work">
+  <div class="px-8 md:px-12 py-24 max-w-2xl mx-auto">
+    <h2 class="text-2xl tracking-tight font-serif text-black mb-8 fade-in-title">
+      Work.
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {projects.map((project, index) => (
+        <a 
+          href={project.link} 
+          class="group block relative" 
+          style={`animation: fadeIn 0.6s ease-in-out ${1 + index * 0.2}s forwards; opacity: 0; transform: translateY(${index % 2 === 0 ? '0' : '20px'});`}
+        >
+          <Image src={project.image} alt={project.title} class="w-full h-auto rounded-lg shadow-md" />
+          <div class="absolute inset-0 bg-gray-700/20 backdrop-blur-sm rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <span class="text-white text-lg font-medium">{project.title}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <style>
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        60% {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInTitle {
+        0% {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        50% {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in-title {
+        animation: fadeInTitle 1.8s ease-in-out;
+      }
+    </style>
+</section>
