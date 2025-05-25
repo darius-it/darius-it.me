@@ -35,3 +35,8 @@
 @supports (font-variation-settings: normal) {
 	:root { font-family: InterVariable, sans-serif; }
 }
+
+.astro-code,
+.astro-code span {
+	box-shadow: none;
+}
