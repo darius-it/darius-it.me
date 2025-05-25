@@ -1,7 +1,7 @@
 const projects = [
     { title: "Social App Prototype", image: "/social_app_proto.png", link: "#" },
     { title: "Fachschaft Website", image: "/fsi_website_preview.png", link: "#" },
-    { title: "Anime Tracker App", image: "/anibeaver_preview.png", link: "#" },
+    { title: "Cybersecurity Game", image: "/doors_preview.png", link: "#" },
     { title: "Flowmodoro Timer App", image: "flowmodoro_app_screenshots.png", link: "#" },
 ];
 
