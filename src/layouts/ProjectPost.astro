@@ -1,0 +1,73 @@
+---
+import BaseHead from '@/components/general/BaseHead.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Header from '@/components/layout/Header.astro';
+
+const { title, description, heroImage, technologies, link, github } = Astro.props;
+---
+
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <BaseHead title={title} description={description} />
+    </head>
+
+    <body class="bg-zinc-100 min-h-screen flex flex-col 2xl:max-w-screen-xl mx-auto selection:bg-black selection:text-white">
+        <Header />
+
+        <main class="flex-grow">
+            <article class="max-w-2xl mx-auto px-8 md:px-12 pt-32 pb-28 relative">
+                <header class="mb-8 flex flex-col">
+                    <div class="flex flex-row justify-between items-center">
+                        <h1 class="font-serif text-3xl leading-snug mb-2 tracking-tight text-black">{title}</h1>
+                        <div class="flex gap-2 mb-1.5">
+                            {link && (
+                                <a
+                                    href={link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-block border border-zinc-300 bg-white text-zinc-700 px-3 py-1 rounded-md text-sm hover:bg-zinc-100 transition"
+                                >
+                                    Demo
+                                </a>
+                            )}
+                            {github && (
+                                <a
+                                    href={github}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-block border border-zinc-300 bg-white text-zinc-700 px-3 py-1 rounded-md text-sm hover:bg-zinc-100 transition"
+                                >
+                                    GitHub
+                                </a>
+                            )}
+                        </div>
+                    </div>
+                    {description && <p class="text-gray-500 font-light text-sm">{description}</p>}
+                    {technologies && technologies.length > 0 && (
+                        <ul class="flex flex-wrap gap-2 mt-2 mb-4">
+                            {technologies.map(tech => (
+                                <li class="bg-zinc-200 text-zinc-700 px-3 py-1 rounded text-xs font-medium">{tech}</li>
+                            ))}
+                        </ul>
+                    )}
+                    {heroImage && (
+                        <img src={heroImage} alt={`${title} hero image`} class="w-full rounded-lg mb-4 object-cover max-h-72" />
+                    )}
+                </header>
+
+                <section class="prose prose-neutral max-w-none prose-h1:font-serif prose-h2:font-serif prose-h3:font-serif prose-h4:font-serif prose-h5:font-serif prose-h6:font-serif prose-h1:font-normal prose-h2:font-normal prose-h3:font-normal prose-h4:font-normal prose-h5:font-normal prose-h6:font-normal prose-p:my-2 prose-li:my-1 prose-ul:mt-2 prose-ul:mb-2 prose-ol:mt-2 prose-ol:mb-2 prose-blockquote:my-2 prose-blockquote:pl-4 prose-blockquote:border-l-2 prose-blockquote:border-zinc-300 prose-img:my-2 prose-img:rounded prose-table:my-2 prose-th:p-2 prose-td:p-2 prose-pre:bg-white prose-pre:text-black prose-pre:border prose-pre:border-zinc-200 prose-pre:shadow-sm prose-code:bg-white prose-code:text-black">
+                    <slot />
+                </section>
+            </article>
+        </main>
+
+        <Footer />
+    </body>
+    <style>
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</html>
