@@ -22,11 +22,11 @@ Doors95 was created during the Hackaburg 2025 Hackathon in just 31 hours by the 
 - **Simulated Desktop:**  
   Experience a nostalgic Windows 95-style interface, complete with draggable and resizable windows.
 - **Event-Driven Missions:**  
-  Complete tasks that mimic real-world scenarios—like handling suspicious emails or downloads—while avoiding simulated malware and phishing attacks.
+  Complete tasks that mimic real-world scenarios like handling suspicious emails or downloads while avoiding simulated malware and phishing attacks.
 - **AI Assistant (Skippy):**  
   Get hints, guidance, and feedback from Skippy as you navigate each mission.
 - **Multiple Apps:**  
-  Use a virtual email client, web browser, notepad, and antivirus scanner—all within the game.
+  Use a virtual email client, web browser, notepad, and antivirus scanner, all within the game.
 - **Safe Experimentation:**  
   All threats are simulated, so users can safely learn from mistakes.
 
