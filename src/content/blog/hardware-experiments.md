@@ -1,7 +1,7 @@
 ---
-title: 'First post'
-description: 'Lorem ipsum dolor sit amet'
-pubDate: 'Jul 08 2022'
+title: 'Hardware experiments'
+description: 'A showcase of my experiments with niche hardware such as 3DS homebrew or building a touchscreen macro pad using an ESP32.'
+pubDate: 'May 29 2025'
 heroImage: '/blog-placeholder-3.jpg'
 ---
 

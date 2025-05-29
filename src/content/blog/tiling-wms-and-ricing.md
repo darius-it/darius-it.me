@@ -1,6 +1,6 @@
 ---
-title: 'Markdown Style Guide'
-description: 'Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.'
+title: 'Tiling Window Managers and Ricing'
+description: 'Some of my experiences with tiling window managers and ricing, including my current setups on Linux and macOS.'
 pubDate: 'Jun 19 2024'
 heroImage: '/blog-placeholder-1.jpg'
 ---
