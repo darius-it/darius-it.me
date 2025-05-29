@@ -1,30 +1,11 @@
+import "@/styles/orchestration.css";
+
 const projects = [
     { title: "Social App Prototype", image: "/social_app_proto.png", link: "#" },
     { title: "Fachschaft Website", image: "/fsi_website_preview.png", link: "#" },
     { title: "Cybersecurity Game", image: "/doors_preview.png", link: "/projects/doors95" },
     { title: "Flowmodoro Timer App", image: "flowmodoro_app_screenshots.png", link: "#" },
 ];
-
-const orchestrationStyles = `
-.orchestration {
-    padding: 0;
-}
-.orchestration > * {
-    animation: enter 0.6s ease both;
-    animation-delay: calc(var(--delay, 120ms) * var(--stagger, 0));
-    --delay: 120ms;
-}
-@keyframes enter {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-`;
 
 export default function WorkSection() {
     return (
@@ -60,7 +41,6 @@ export default function WorkSection() {
                     ))}
                 </div>
 
-                <style>{orchestrationStyles}</style>
                 <style>{`
                     @keyframes fadeInTitle {
                         0% {
