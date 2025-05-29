@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@/layouts/DefaultLayout.astro';
+import "@/styles/orchestration.css";
+
 import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
@@ -15,24 +17,29 @@ const posts = (await getCollection('blog')).sort(
 >
 	<section class="scroll-mt-24" id="blog">
 		<div class="px-8 md:px-12 py-24 pt-32 max-w-2xl mx-auto">
-			<h2 class="text-2xl tracking-tight font-serif text-black mb-8">
-				Blog.
-			</h2>
-
-			<div class="space-y-6">
-				{posts.map((post) => (
-					<a 
-						href={`/blog/${post.id}/`} 
-						class="block group"
-					>
-						<h3 class="text-xl font-serif text-black group-hover:underline">
-							{post.data.title}
-						</h3>
-						<p class="text-gray-600 text-sm mt-1">
-							<FormattedDate date={post.data.pubDate} />
-						</p>
-					</a>
-				))}
+			<div class="orchestration">
+				<h2 class="text-2xl tracking-tight font-serif text-black mb-8" style={{"--stagger": 0}}>
+					Blog.
+				</h2>
+				<div class="space-y-6 orchestration">
+					{posts.map((post, index) => (
+						<div
+							style={{"--stagger": index + 1}}
+						>
+							<a
+								href={`/blog/${post.id}/`}
+								class="block group"
+							>
+								<h3 class="text-xl font-serif text-black group-hover:underline">
+									{post.data.title}
+								</h3>
+								<p class="text-gray-600 text-sm mt-1">
+									<FormattedDate date={post.data.pubDate} />
+								</p>
+							</a>
+						</div>
+					))}
+				</div>
 			</div>
 		</div>
 	</section>
