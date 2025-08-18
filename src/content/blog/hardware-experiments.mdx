@@ -1,17 +1,27 @@
 ---
 title: 'Displaying Spotify Now Playing on a 3DS'
 description: 'A showcase of my experiments with niche hardware'
-pubDate: 'May 29 2025'
+pubDate: 'May 29, 2025'
 ---
 
-When visiting Japan in August 2023, one of my main objectives was to find a Nintendo 3DS I could use for homebrew development and other experiments. I own another 3DS, but it has some save data I don't want to lose, so I wanted a second one for tinkering.
+When visiting Japan in August 2023, besides wanting to explore its rich culture and embrace the avalanche of impressions that is the city of Tokyo, one of my objectives for this vacation was finding a 3DS console, primarily with the purpose of experimenting with it. I own a 3DS console already, but it has save data I do not want to lose, so doing my own homebrew development on the only console I had seemed a little risky.
+That is why I spent two out of the four days of my stay in Tokyo strolling around Akihabara, nerding out over the impressive selection of Anime merch and tech gadgets, and of course, hunting for a suitable 3DS.
 
-After digging around multiple HARD-OFF stores in Akihabara, I found a New 3DS LL which was in pretty good condition and sold for a reasonable price. I bought it and was full of excitement to have a second device I could use for tinkering, but didn't have a specific vision for what I wanted to do with it yet.
+After digging around multiple HARD-OFF stores in Akihabara, I found a New 3DS LL which was in pretty good condition and sold for a reasonable price (or that's what I was telling myself, at least). I bought it and was full of excitement to have a second device I could use for tinkering, but frankly had no clue what I wanted to do with it just yet.
 
 ## Diving into Homebrew
-While I didn't know exactly what I wanted to do with the 3DS yet, I definitely wanted to mod it. I started by installing custom firmware (CFW) using the [3DS Guide](https://3ds.hacks.guide/). This guide is a fantastic resource that walks you through the entire process step-by-step, making it accessible even for those new to homebrew.
+While I didn't know exactly what I wanted to do with the 3DS yet, I definitely wanted to mod it. In the past, I really enjoyed installing custom firmware on an old 5th gen iPod, so console homebrew was right down my alley.
 
-I was truly fascinated by the huge selection of available applications and started playing with the thought of giving homebrew development a shot myself. Considering I wasn't very familiar with low level development at that time, I knew it would be a challenge, but I was excited to learn.
+I started by installing custom firmware (CFW) using the [3DS Guide](https://3ds.hacks.guide/). This guide is a great and very detailed resource that walks you through the entire process step-by-step, making it accessible even for those new to homebrew. You might be tempted to just use a YouTube video guide, but I highly recommend following the written guide for the best results.
+
+After successfully installing CFW, I was truly fascinated by the huge selection of available applications and started playing with the thought of giving homebrew development a shot myself. Considering I wasn't very familiar with low level development at that time, I knew it would be a challenge, but I was excited to learn.
+
+## Installing the Development Environment
+Before diving into developing my own Homebrew app, I had to figure out what frameworks and languages I have as an option. The two most straight-forward options seem to be LÖVE (a Lua game engine) and C with devKitPro libraries (devKitARM). I chose the latter because it seemed more powerful for my use case, which was making a utility app.
+
+Installing the libraries unfortunately was not as straight-forward as installing CFW. First of all, getting them running on Windows seemed a bit difficult, so I opted to install them on Linux instead. 
+
+This turned out to be much easier, but I was surprised to see that the devKitPro libraries are reusing the Arch Linux package manager `pacman` for installation. It seemed like a weird choice to me, but I assume instead of making their own package manager, reusing an existing one made more sense. Still, it wasn't always quite clear what packages I needed to install, so that ended up in some GBATemp scrolling sessions.
 
 ## First Experiment: Spotify Now Playing
 <img src="/3ds_now_playing.png" alt="Spotify now playing on 3DS" style={{ width: "350px", display: "block", margin: "1rem auto" }} />
