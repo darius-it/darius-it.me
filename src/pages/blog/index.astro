@@ -29,11 +29,12 @@ const posts = (await getCollection('blog')).sort(
 							<a
 								href={`/blog/${post.id}/`}
 								class="block group"
+								data-transition
 							>
-								<h3 class="text-xl font-serif text-black group-hover:underline">
+								<h3 class="text-xl font-serif text-black group-hover:underline" style={{ viewTransitionName: `post-title-${post.id}` }}>
 									{post.data.title}
 								</h3>
-								<p class="text-gray-600 text-sm mt-1">
+								<p class="text-gray-600 text-sm mt-1" style={{ viewTransitionName: `post-date-${post.id}` }}>
 									<FormattedDate date={post.data.pubDate} />
 								</p>
 							</a>
@@ -44,3 +45,17 @@ const posts = (await getCollection('blog')).sort(
 		</div>
 	</section>
 </DefaultLayout>
+
+<script>
+// Enhance navigation: assign a stable transition name when clicking so it matches the detail page
+document.addEventListener('click', (e) => {
+	const target = e.target as HTMLElement | null;
+	if (!target) return;
+	const a = target.closest('a[data-transition]');
+	if (!a) return;
+	const titleEl = a.querySelector('[style*="post-title-"]') as HTMLElement | null;
+	const dateEl = a.querySelector('[style*="post-date-"]') as HTMLElement | null;
+	if (titleEl) titleEl.style.viewTransitionName = 'post-title';
+	if (dateEl) dateEl.style.viewTransitionName = 'post-date';
+});
+</script>
