@@ -1,0 +1,53 @@
+---
+// Projects listing rendered as static Astro markup so we can use view transition directives.
+interface ProjectItem {
+  title: string;
+  image: string;
+  link: string;
+  slug?: string; // used for transition name
+}
+
+const projects: ProjectItem[] = [
+  { title: 'Social App Prototype', image: '/social_app_proto.png', link: '#', slug: 'social-app' },
+  { title: 'Fachschaft Website', image: '/fsi_website_preview.png', link: '#', slug: 'fsi-website' },
+  { title: 'Cybersecurity Game', image: '/doors_preview.png', link: '/projects/doors95', slug: 'doors95' },
+  { title: 'Flowmodoro Timer App', image: '/flowmodoro_app_screenshots.png', link: '#', slug: 'flowmodoro' },
+];
+---
+
+<section class="scroll-mt-24" id="work">
+  <div class="px-8 md:px-12 py-24 max-w-2xl mx-auto">
+    <h2 class="text-2xl tracking-tight font-serif text-black mb-8 fade-in-title">
+      Projects.
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 orchestration">
+      {projects.map((project, index) => (
+        <a
+          href={project.link}
+          class="group block relative"
+          style={{ '--stagger': index + 10 }}
+        >
+          <img
+            src={project.image}
+            alt={project.title}
+            class="w-full h-auto rounded-lg shadow-md"
+            transition:name={project.slug}
+          />
+          <div class="absolute inset-0 bg-gray-700/20 backdrop-blur-sm rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <span class="text-white text-lg font-medium">{project.title}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <style>
+        @keyframes fadeInTitle {
+            0% { opacity: 0; transform: translateY(-10px); }
+            50% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-title { animation: fadeInTitle 1.8s ease-in-out; }
+    </style>
+  </div>
+</section>

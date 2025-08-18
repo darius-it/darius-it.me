@@ -6,6 +6,8 @@ import { SITE_TITLE } from '@/consts';
 
 import "@fontsource/playfair-display";
 
+import { ClientRouter } from "astro:transitions";
+
 interface Props {
 	title: string;
 	description?: string;
@@ -55,3 +57,5 @@ const { title, description = "darius-it - Personal Website", image = "/og_image.
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image, Astro.url)} />
+
+<ClientRouter />

@@ -7,15 +7,18 @@ export async function getStaticPaths() {
 	const posts = await getCollection('projects');
 	return posts.map((post) => ({
 		params: { slug: post.id },
-		props: post,
+		props: { post, slug: post.id },
 	}));
 }
-type Props = CollectionEntry<'projects'>;
+interface Props {
+	post: CollectionEntry<'projects'>;
+	slug: string;
+}
 
-const post = Astro.props;
+const { post, slug } = Astro.props as Props;
 const { Content } = await render(post);
 ---
 
-<ProjectPost {...post.data}>
+<ProjectPost {...post.data} slug={slug}>
 	<Content />
 </ProjectPost>
