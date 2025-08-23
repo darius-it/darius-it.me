@@ -25,16 +25,16 @@ const projects: ProjectItem[] = [
       {projects.map((project, index) => (
         <a
           href={project.link}
-          class="group block relative"
+          class="group block relative project-title-ease rounded-lg overflow-hidden group"
           style={{ '--stagger': index + 10 }}
         >
           <img
             src={project.image}
             alt={project.title}
-            class="w-full h-auto rounded-lg shadow-md"
+            class="w-full h-auto rounded-lg shadow-md group-hover:scale-105 overflow-hidden transition-transform duration-300"
             transition:name={project.slug}
           />
-          <div class="absolute inset-0 bg-gray-700/20 backdrop-blur-sm rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <div class="absolute bottom-0 left-0 right-0 rounded-b-lg px-4 py-3 bg-gradient-to-t from-black/70 to-transparent flex items-end">
             <span class="text-white text-lg font-medium">{project.title}</span>
           </div>
         </a>
@@ -48,6 +48,29 @@ const projects: ProjectItem[] = [
             100% { opacity: 1; transform: translateY(0); }
         }
         .fade-in-title { animation: fadeInTitle 1.8s ease-in-out; }
+
+        .project-title-ease {
+            background: linear-gradient(
+              to bottom,
+              hsla(0, 0%, 14%, 0) 0%,
+              hsla(0, 0%, 14%, 0.012) 8.3%,
+              hsla(0, 0%, 14%, 0.044) 15.6%,
+              hsla(0, 0%, 14%, 0.095) 22.2%,
+              hsla(0, 0%, 14%, 0.16) 28.2%,
+              hsla(0, 0%, 14%, 0.236) 33.7%,
+              hsla(0, 0%, 14%, 0.321) 38.9%,
+              hsla(0, 0%, 14%, 0.411) 44.1%,
+              hsla(0, 0%, 14%, 0.502) 49.2%,
+              hsla(0, 0%, 14%, 0.592) 54.6%,
+              hsla(0, 0%, 14%, 0.677) 60.3%,
+              hsla(0, 0%, 14%, 0.755) 66.5%,
+              hsla(0, 0%, 14%, 0.821) 73.5%,
+              hsla(0, 0%, 14%, 0.873) 81.3%,
+              hsla(0, 0%, 14%, 0.921) 90%,
+              hsl(0, 0%, 14%) 100%
+            );
+        }
+
     </style>
   </div>
 </section>
