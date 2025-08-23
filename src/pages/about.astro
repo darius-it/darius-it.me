@@ -1,10 +1,12 @@
 ---
 import DefaultLayout from "@/layouts/DefaultLayout.astro";
 import "@/styles/orchestration.css";
+import Bookshelf from "@/components/sections/Bookshelf.astro";
+import MusicCollection from "@/components/sections/MusicCollection.astro";
 ---
 
 <DefaultLayout title="About" description="About Me | darius-it">
-	<section class="pb-28 pt-32 px-8 md:px-12 py-24 max-w-2xl mx-auto relative">
+	<section class="pb-6 pt-32 px-8 md:px-12 py-24 max-w-2xl mx-auto relative">
 		<div class="orchestration">
 			<h1
 				class="font-serif text-2xl leading-snug mb-8 tracking-tight text-black"
@@ -23,5 +25,13 @@ import "@/styles/orchestration.css";
 				Moreover, I enjoy geography (playing GeoGuessr, learning countries on Seterra or watching shows like Jet Lag: The Game) and learning about different cultures. I am a huge fan of Korean and Japanese music, especially Korean R&B/Soul.
 			</p>
 		</div>
+	</section>
+
+	<section class="px-8 md:px-12 max-w-2xl mx-auto pb-16 orchestration" style={{"--stagger": 2.5}}>
+		<Bookshelf compact={true} />
+	</section>
+
+	<section class="px-8 md:px-12 max-w-2xl mx-auto pb-28 orchestration" style={{"--stagger": 3}}>
+		<MusicCollection compact={true} />
 	</section>
 </DefaultLayout>

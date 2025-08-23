@@ -1,0 +1,144 @@
+---
+export interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+
+const palette = [
+  '#fde68a', '#bfdbfe', '#fecaca', '#bbf7d0', '#e9d5ff', '#fbcfe8', '#fee2e2', '#d9f99d'
+];
+
+
+// Optional coverId: number (Open Library cover_i) or direct image URL string.
+const books = [
+    {
+        title: 'English',
+        author: 'Wang Gang',
+        status: 'Reading now',
+  note: 'A coming-of-age story set in Cultural Revolution China. Slightly different from the usual sci-fi or dystopian novels I read, but I am enjoying it so far.'
+    },
+    {
+        title: 'In the Miso Soup',
+        author: 'Ryu Murakami',
+        status: 'Recently read',
+  note: 'Bizarre, unsettling, and absolutely hooking. One of my favorite books from Japanese literature, whose storytelling never fails to captivate.'
+    },
+    {
+        title: 'Every and The Circle',
+        author: 'Dave Eggers',
+        status: 'Recently read',
+        note: 'Sharp satire on tech, privacy, and modern society. Interesting but also worrying outlook on the future.',
+        coverId: 12076796
+    },
+    {
+        title: '1984',
+        author: 'George Orwell',
+        status: 'Loved',
+        note: 'A classic dystopian novel, must read for anyone concerned about the future.'
+    },  
+    {
+        title: 'Erebos',
+        author: 'Ursula Poznanski',
+        status: 'Loved',
+        note: 'A gripping thriller about a mysterious game with real-world consequences. One of the many books by Ursula Poznanski that got me into thrillers and sci-fi.',
+        coverId: 12318424
+    }
+];
+---
+<section id="bookshelf" class="px-8 md:px-12 py-12 max-w-4xl mx-auto">
+  <div class="border-t border-black/10 py-12">
+    <h2 class="font-serif tracking-tight text-black text-2xl mb-2 flex items-center gap-3">
+      Bookshelf.
+      <span class="text-xs font-medium bg-black text-white rounded px-2 py-0.5 tracking-wide">reading & recs</span>
+    </h2>
+    <p class="text-sm text-black/60 mb-8 max-w-2xl">A list of books that I enjoyed reading, am currently reading, or plan to read, including brief notes on each.</p>
+
+    <ul class={`grid ${compact ? 'grid-cols-1' : 'sm:grid-cols-2'} gap-3 md:gap-4`}>
+      {books.map((b: any, idx) => {
+        const color = palette[idx % palette.length];
+        return (
+          <li class={`group relative rounded-md border border-black/10 ${compact ? 'bg-white p-3 flex gap-3 items-start card-flat' : 'bg-white/60 backdrop-blur-sm p-4 card overflow-hidden'}`}>
+            {compact && (
+              <div class="w-10 h-14 rounded-sm shrink-0 bg-black/5 flex items-center justify-center overflow-hidden relative">
+                <div class="w-full h-full flex items-center justify-center text-[9px] font-semibold leading-tight text-black/50 tracking-tight placeholder" style={{ background: color }}>
+                  <span class="rotate-[-6deg]">{b.title.split(' ').slice(0,2).join(' ')}</span>
+                </div>
+                <img data-title={b.title} data-author={b.author} data-cover-id={b.coverId || ''} alt={b.title + ' cover'} loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 cover-img" />
+              </div>
+            )}
+            {!compact && (
+              <div class="absolute -inset-px pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" aria-hidden="true" style="background: radial-gradient(circle at 30% 20%, rgba(0,0,0,0.08), transparent 60%);"></div>
+            )}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-3 mb-1">
+                <h3 class="font-medium text-black leading-snug tracking-tight text-sm flex-1 truncate">
+                  {b.title}
+                </h3>
+                <span class={`text-[9px] uppercase font-semibold rounded-full px-1.5 py-0.5 tracking-wide status-tag status-${b.status.toLowerCase().replace(/\s+/g,'-')}`}>{b.status}</span>
+              </div>
+              <p class="text-[11px] text-black/60 italic mb-1 truncate">{b.author}</p>
+              <p class="text-[12px] text-black/80 leading-snug line-clamp-2">{b.note}</p>
+              {!compact && (
+                <div class="mt-3 flex gap-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out">
+                  <button class="text-[10px] font-medium px-2 py-1 rounded-md bg-black text-white hover:bg-black/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40 active:scale-[.97] transition-transform" aria-label="Mark as favorite" title="(pretend) favorite">★</button>
+                  <button class="text-[10px] font-medium px-2 py-1 rounded-md border border-black/20 hover:border-black/50 text-black/80 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 active:scale-[.97] transition-all" aria-label="(Pretend) open details" title="details">...</button>
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <style>
+  .card { transition: box-shadow .5s var(--ease-out-quart), transform .5s var(--ease-out-quart), background-color .5s var(--ease-out-quart); }
+  .card:hover { box-shadow: 0 4px 14px -6px rgba(0,0,0,.12), 0 1px 3px -1px rgba(0,0,0,.08); }
+  .card-flat { transition: background-color .3s ease; }
+  .card-flat:hover { background: #f8fafc; }
+    .status-tag { transition: background-color .4s var(--ease-out-quart), color .4s var(--ease-out-quart); }
+    .status-reading-now { background: #111; color: #fff; }
+    .status-loved { background: #f59e0b; color: #111; }
+    .status-recently-read { background: #0ea5e9; color: #fff; }
+    .status-queued { background: #d4d4d8; color: #111; }
+
+  /* Removed IntersectionObserver reveal; cards render immediately */
+    </style>
+  <script>
+    // Direct client-side Open Library fetch (no local endpoint)
+    if (typeof window !== 'undefined') {
+      const makeUrl = (coverId: string) => `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+      const imgs = Array.from(document.querySelectorAll('#bookshelf img.cover-img')) as HTMLImageElement[];
+      imgs.forEach(async (img) => {
+        const title = img.dataset.title || '';
+        if (!title) return;
+        const coverId = img.dataset.coverId || '';
+        // Manual override numeric or direct URL
+        if (coverId) {
+          if (/^https?:\/\//.test(coverId)) {
+            img.src = coverId;
+          } else if (/^\d+$/.test(coverId)) {
+            img.src = makeUrl(coverId);
+          }
+        }
+        if (!img.src) {
+          try {
+            const params = new URLSearchParams({ title, limit: '1' });
+            if (img.dataset.author) params.set('author', img.dataset.author!);
+            const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+            if (res.ok) {
+              const data = await res.json();
+              const id = data.docs?.[0]?.cover_i;
+              if (id) img.src = makeUrl(String(id));
+            }
+          } catch {}
+        }
+        const finalize = () => {
+          img.classList.add('opacity-100');
+          const placeholder = img.previousElementSibling as HTMLElement | null;
+            if (placeholder) placeholder.style.opacity = '0';
+        };
+        if (img.complete && img.naturalWidth) finalize(); else img.addEventListener('load', finalize, { once: true });
+        img.addEventListener('error', () => { img.remove(); });
+      });
+    }
+  </script>
+</section>
