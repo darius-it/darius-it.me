@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, Github, Mail } from '@lucide/astro';
+import MastodonIcon from '../icons/MastodonIcon.astro';
 ---
 
 <section id="contact" class="px-8 md:px-12 py-12 max-w-2xl mx-auto">
@@ -24,6 +25,10 @@ import { ArrowRight, Github, Mail } from '@lucide/astro';
             <div class="pt-8">
                 <h3 class="text-lg mb-6">Connect</h3>
                 <div class="space-y-4">
+                    <a rel="me" href="https://social.linux.pizza/@darius" class="flex items-center hover:text-black/70 transition-colors">
+                        <MastodonIcon class="h-4 w-4 mr-3" />
+                        <span class="text-sm">Mastodon</span>
+                    </a>
                     <a href="https://github.com/darius-it" class="flex items-center hover:text-black/70 transition-colors">
                         <Github class="h-4 w-4 mr-3" />
                         <span class="text-sm">GitHub</span>
