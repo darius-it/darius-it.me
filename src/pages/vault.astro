@@ -1,94 +1,78 @@
 ---
 import DefaultLayout from "@/layouts/DefaultLayout.astro";
-import "@/styles/orchestration.css";
+import SectionHeading from "@/components/SectionHeading.astro";
+
+const groups = [
+	{
+		title: 'Decentralized Services & Federation',
+		links: [
+			['social.linux.pizza', 'https://social.linux.pizza/', 'The Mastodon instance I use'],
+			['Elk', 'https://github.com/elk-zone/elk', 'Very polished and clean Mastodon web client'],
+			['snac2', 'https://codeberg.org/grunfink/snac2', 'Extremely lightweight ActivityPub instance written in C'],
+			['Radicle', 'https://radicle.xyz/', 'A decentralized approach to hosting your code'],
+		],
+	},
+	{
+		title: 'Linux, Ricing & Selfhosting',
+		links: [
+			['Quickshell', 'https://quickshell.outfoxxed.me/', 'A flexible shell toolkit for Wayland compositors'],
+			['VPS Price Tracker', 'https://vpspricetracker.com', 'Comparison website for cheap VPS offerings'],
+			['niri', 'https://github.com/niri-wm/niri', 'A scrollable-tiling Wayland compositor, my current daily driver'],
+			['Feishin', 'https://github.com/jeffvli/feishin', 'A modern self-hosted music player, great in combination with Subsonic'],
+			['Glance', 'https://github.com/glanceapp/glance', 'A self-hosted dashboard that puts all your feeds in one place'],
+		],
+	},
+	{
+		title: 'Design Resources',
+		links: [
+			['Toolfolio', 'https://toolfolio.io/', 'All the tools you need in one place'],
+			['UI Land', 'https://ui.land/resources', 'A selection of websites, tools, engineers and designers to inspire'],
+			['The Colophon', 'https://thecolophon.com/', 'A showcase of website design inspiration'],
+			['60fps.design', 'https://60fps.design/', 'Endless collection of delightful details from best-in-class apps'],
+			['One Page Love', 'https://onepagelove.com/', 'One page websites, curated'],
+		],
+	},
+];
 ---
 
-<DefaultLayout title="About" description="About Me | darius-it">
-	<section class="pb-28 pt-32 px-8 md:px-12 py-24 max-w-2xl mx-auto relative">
-		<div class="orchestration">
-			<h1
-				class="font-serif text-2xl leading-snug mb-2 tracking-tight text-black"
-				style={{"--stagger": 0}}
-			>
-				Vault.
-			</h1>
-			<p class="text-gray-500 font-light text-sm mb-8" style={{"--stagger": 0.5}}>
-				My collection of useful resources like code snippets, websites or short notes.
-			</p>
+<DefaultLayout title="Vault | darius-it" description="Useful resources collected by darius-it">
+	<SectionHeading as="h1" title="Vault" ja="資料" />
+	<p class="muted intro enter" style="--i:1">My collection of useful resources like code snippets, websites or short notes.</p>
 
-			<div style={{"--stagger": 1}}>
-				<h2 class="font-serif text-lg tracking-tight text-black mb-4">Decentralized Services & Federation</h2>
-				<ul class="space-y-3 mb-12">
+	{groups.map((group, i) => (
+		<section class="group enter" style={`--i:${i + 2}`}>
+			<h2>{group.title}</h2>
+			<ul>
+				{group.links.map(([name, href, note]) => (
 					<li>
-						<a href="https://social.linux.pizza/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">social.linux.pizza</a>
-						<span class="text-gray-400 text-sm ml-2">— The Mastodon instance I use</span>
+						<a class="underline-doors" href={href} target="_blank" rel="noopener noreferrer">{name}</a>
+						<span class="muted">{note}</span>
 					</li>
-					<li>
-						<a href="https://github.com/elk-zone/elk" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Elk</a>
-						<span class="text-gray-400 text-sm ml-2">— Very polished and clean Mastodon web client</span>
-					</li>
-					<li>
-						<a href="https://codeberg.org/grunfink/snac2" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">snac2</a>
-						<span class="text-gray-400 text-sm ml-2">— Extremely lightweight ActivityPub instance written in C</span>
-					</li>
-					<li>
-						<a href="https://radicle.xyz/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Radicle</a>
-						<span class="text-gray-400 text-sm ml-2">— A decentralized approach to hosting your code</span>
-					</li>
-				</ul>
-			</div>
-
-			<div style={{"--stagger": 2}}>
-				<h2 class="font-serif text-lg tracking-tight text-black mb-4">Linux, Ricing & Selfhosting</h2>
-				<ul class="space-y-3 mb-12">
-					<li>
-						<a href="https://quickshell.outfoxxed.me/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Quickshell</a>
-						<span class="text-gray-400 text-sm ml-2">— A flexible shell toolkit for Wayland compositors</span>
-					</li>
-					<li>
-						<a href="https://vpspricetracker.com" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">VPS Price Tracker</a>
-						<span class="text-gray-400 text-sm ml-2">— Comparison website for cheap VPS offerings</span>
-					</li>
-					<li>
-						<a href="https://github.com/niri-wm/niri" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">niri</a>
-						<span class="text-gray-400 text-sm ml-2">— A scrollable-tiling Wayland compositor, my current daily driver</span>
-					</li>
-					<li>
-						<a href="https://github.com/jeffvli/feishin" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Feishin</a>
-						<span class="text-gray-400 text-sm ml-2">— A modern self-hosted music player, great in combination with Subsonic </span>
-					</li>
-					<li>
-						<a href="https://github.com/glanceapp/glance" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Glance</a>
-						<span class="text-gray-400 text-sm ml-2">— A self-hosted dashboard that puts all your feeds in one place</span>
-					</li>
-				</ul>
-			</div>
-
-			<div style={{"--stagger": 3}}>
-				<h2 class="font-serif text-lg tracking-tight text-black mb-4">Design Resources</h2>
-				<ul class="space-y-3">
-					<li>
-						<a href="https://toolfolio.io/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">Toolfolio</a>
-						<span class="text-gray-400 text-sm ml-2">— All the tools you need in one place</span>
-					</li>
-					<li>
-						<a href="https://ui.land/resources" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">UI Land</a>
-						<span class="text-gray-400 text-sm ml-2">— A selection of websites, tools, engineers and designers to inspire</span>
-					</li>
-					<li>
-						<a href="https://thecolophon.com/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">The Colophon</a>
-						<span class="text-gray-400 text-sm ml-2">— A showcase of website design inspiration</span>
-					</li>
-					<li>
-						<a href="https://60fps.design/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">60fps.design</a>
-						<span class="text-gray-400 text-sm ml-2">— Endless collection of delightful details from best-in-class apps</span>
-					</li>
-					<li>
-						<a href="https://onepagelove.com/" target="_blank" rel="noopener noreferrer" class="text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black transition-colors">One Page Love</a>
-						<span class="text-gray-400 text-sm ml-2">— One page websites, curated</span>
-					</li>
-				</ul>
-			</div>
-		</div>
-	</section>
+				))}
+			</ul>
+		</section>
+	))}
 </DefaultLayout>
+
+<style>
+	.intro { margin-top: -24px; }
+
+	.group { margin-top: 56px; }
+
+	h2 { font-size: 22px; margin-bottom: 16px; }
+
+	li {
+		display: grid;
+		grid-template-columns: 200px minmax(0, 1fr);
+		justify-items: start;
+		gap: 24px;
+		padding: 14px 0;
+		border-top: 1px solid var(--line);
+	}
+
+	li span { font-size: 16px; }
+
+	@media (max-width: 640px) {
+		li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+	}
+</style>

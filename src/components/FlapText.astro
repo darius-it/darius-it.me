@@ -1,0 +1,89 @@
+---
+// Text that flips into place like a departure board, after a delay.
+interface Props {
+	lead: string;
+	rest: string;
+	/** Milliseconds before the first character starts to flip. */
+	delay?: number;
+}
+
+const { lead, rest, delay = 3000 } = Astro.props;
+const words = (text: string, dim: boolean) => text.split(' ').map((word) => ({ word, dim }));
+const all = [...words(lead, false), ...words(rest, true)];
+---
+
+<p class="flap" data-flap={delay}>
+	<span class="sr-only">{lead} {rest}</span>
+	<span aria-hidden="true">
+		{all.map(({ word, dim }) => (
+			<Fragment>
+				<span class:list={['word', { dim }]}>{[...word].map((char) => <i data-char={char}>{char}</i>)}</span>{' '}
+			</Fragment>
+		))}
+	</span>
+</p>
+
+<style>
+	.flap {
+		font: 19px/1.7 var(--mono);
+		max-width: 820px;
+	}
+
+	.word {
+		display: inline-block;
+		white-space: nowrap;
+	}
+
+	.dim { color: var(--mute); }
+
+	i {
+		display: inline-block;
+		font-style: normal;
+		width: 1ch;
+	}
+
+	/* hidden until the script flips each character in; visible without script */
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		i:not(.on) { opacity: 0; }
+	}
+
+	i.turn { animation: turn .07s linear; }
+
+	@keyframes turn {
+		50% { transform: scaleY(.3); }
+	}
+
+	@media (max-width: 640px) {
+		.flap { font-size: 16px; }
+	}
+</style>
+
+<script>
+	const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+	document.addEventListener('astro:page-load', () => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		document.querySelectorAll<HTMLElement>('[data-flap]').forEach((el) => {
+			if (document.documentElement.classList.contains('seen')) {
+				el.querySelectorAll('i').forEach((tile) => tile.classList.add('on'));
+				return;
+			}
+			const delay = Number(el.dataset.flap);
+			el.querySelectorAll<HTMLElement>('i').forEach((tile, n) => {
+				const goal = tile.dataset.char!;
+				let left = 3;
+				const step = () => {
+					if (!tile.isConnected) return;
+					tile.classList.add('on');
+					tile.textContent = left ? LETTERS[Math.floor(Math.random() * LETTERS.length)] : goal;
+					tile.classList.remove('turn');
+					void tile.offsetWidth; // restart the animation
+					tile.classList.add('turn');
+					if (left--) setTimeout(step, 45);
+				};
+				setTimeout(step, delay + n * 14);
+			});
+		});
+	});
+</script>

@@ -1,0 +1,12 @@
+# Let esbuild and sharp run their install scripts. pnpm 10 reads the first
+# setting, pnpm 11 the second.
+packages:
+  - '.'
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+
+allowBuilds:
+  esbuild: true
+  sharp: true

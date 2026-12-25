@@ -5,20 +5,56 @@ import Header from '@/components/layout/Header.astro';
 const { title, description } = Astro.props;
 ---
 
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <BaseHead title={title} description={description} />
   </head>
 
-  <body class="bg-zinc-100 min-h-screen flex flex-col 2xl:max-w-screen-xl mx-auto selection:bg-black selection:text-white">
+  <body class="min-h-screen flex flex-col">
     <Header />
 
-    <main class="flex-grow">
-      <slot /> 
+    <main class="page flex-grow">
+      <slot />
     </main>
 
     <Footer />
+
+    <script>
+      // After the first page, skip the entrance animations. A picture that is
+      // zooming between pages must already be visible where it is going, and the
+      // intro should not replay every time someone comes back home.
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.classList.add('seen');
+      });
+
+      // Only the picture being travelled to or from zooms. The others give up
+      // their transition names, or they would be painted on top of it.
+      const soloShot = (root: Document, pages: URL[]) => {
+        const paths = pages.map((url) => url.pathname.replace(/\/$/, ''));
+        root.querySelectorAll<HTMLElement>('[data-shot]').forEach((el) => {
+          el.style.viewTransitionName = paths.includes(el.dataset.shot!) ? '' : 'none';
+        });
+      };
+      document.addEventListener('astro:before-preparation', (e) => soloShot(document, [e.from, e.to]));
+      document.addEventListener('astro:before-swap', (e) => soloShot(e.newDocument, [e.from, e.to]));
+
+      // Fade blocks marked data-reveal in as they scroll into view.
+      document.addEventListener('astro:page-load', () => {
+        // on the home page, anything already visible waits for the sign to finish
+        let hold = document.querySelector('[data-led]') ? 2900 : 0;
+        const observer = new IntersectionObserver((entries) => {
+          entries
+            .filter((entry) => entry.isIntersecting)
+            .forEach((entry, i) => {
+              const el = entry.target as HTMLElement;
+              el.style.transitionDelay = `${hold + i * 70}ms`;
+              el.classList.add('in');
+              observer.unobserve(el);
+            });
+          hold = 0;
+        }, { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+      });
+    </script>
   </body>
 </html>

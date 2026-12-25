@@ -1,0 +1,53 @@
+---
+import type { FeaturedProject } from '@/data/projects';
+import ProjectImage from './ProjectImage.astro';
+import StationNumber from './StationNumber.astro';
+
+interface Props {
+	project: FeaturedProject;
+	n: number;
+}
+
+const { project, n } = Astro.props;
+const Tag = project.href ? 'a' : 'article';
+---
+
+<Tag class="card" data-reveal href={project.href}>
+	<ProjectImage project={project} class={project.href ? 'doors' : undefined} />
+	<div class="caption">
+		<StationNumber n={n} />
+		<div>
+			<h3><span>{project.title}</span><span class="year">{project.year}</span></h3>
+			<p class="muted">{project.description}</p>
+		</div>
+	</div>
+</Tag>
+
+<style>
+	.card { display: block; }
+
+	.caption {
+		display: flex;
+		gap: 16px;
+		margin-top: 20px;
+	}
+
+	.caption > div { flex: 1; min-width: 0; }
+
+	h3 {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 16px;
+		transition: color .2s var(--ease-out-quad);
+	}
+
+	a.card:hover h3 { color: var(--led); }
+
+	.year {
+		font: 15px var(--mono);
+		color: var(--mute);
+	}
+
+	p { margin-top: 6px; }
+</style>

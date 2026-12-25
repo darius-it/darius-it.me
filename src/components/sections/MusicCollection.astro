@@ -1,9 +1,5 @@
 ---
-export interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
-
-const palette = ['#fee2e2','#e0f2fe','#fef9c3','#ede9fe','#dcfce7','#ffe4e6','#e2e8f0','#f1f5f9'];
-
+import SectionHeading from '@/components/SectionHeading.astro';
 
 const albums = [
     {
@@ -43,47 +39,47 @@ const albums = [
     }
 ];
 ---
-<section id="music" class="px-8 md:px-12 py-12 max-w-6xl mx-auto">
-    <div class="border-t border-black/10 py-12">
-        <h2 class="font-serif tracking-tight text-black text-2xl mb-2 flex items-center gap-3">
-            CD Collection.
-            <span class="text-xs font-medium bg-black text-white rounded px-2 py-0.5 tracking-wide">favorites</span>
-        </h2>
-        <p class="text-sm text-black/60 mb-8 max-w-2xl">My virtual CD shelf, a collection of my favorite albums and songs.</p>
 
-        <div class="relative">
-                        <ul class="grid lg:grid-cols-3 gap-4">
-                            {albums.map((a, idx) => {
-                                const color = palette[idx % palette.length];
-                                const coverUrl = (a as any).coverUrl || null;
-                                return (
-                                    <li class="group album relative rounded-lg border border-black/10 bg-white/90 backdrop-blur-sm flex flex-col items-stretch justify-between aspect-square min-h-[12rem] overflow-hidden">
-                                        <a href={a.link} target="_blank" rel="noopener noreferrer" class="absolute inset-0 z-10" aria-label={`Open ${a.title} by ${a.artist}`}></a>
-                                        <div class="flex-1 flex flex-col items-center justify-center px-1 py-2 pointer-events-none">
-                                            <div class="w-20 h-20 md:w-24 md:h-24 rounded-md flex items-center justify-center text-[15px] font-bold leading-tight text-black/80 tracking-tight cover mb-2 shadow overflow-hidden bg-black/5" style={{ background: color }}>
-                                                {coverUrl ? (
-                                                    <img src={coverUrl} alt={a.title + ' cover'} loading="lazy" decoding="async" class="object-cover w-full h-full" />
-                                                ) : (
-                                                    <span class="whitespace-pre-line text-center break-words">{a.title.split(' ').slice(0,2).join('\n')}</span>
-                                                )}
-                                            </div>
-                                            <h3 class="font-medium text-base leading-snug tracking-tight text-black/90 text-center break-words">{a.title}</h3>
-                                            <p class="text-xs uppercase tracking-wide text-black/50 text-center">{a.artist} · {a.year}</p>
-                                        </div>
-                                    </li>
-                                );
-                            })}
-            </ul>
-            {!compact && <div aria-hidden="true" class="pointer-events-none absolute -inset-x-8 -bottom-8 h-24 bg-gradient-to-t from-white to-transparent"></div>}
-        </div>
-    </div>
-
-    <style>
-    .album { transition: box-shadow .2s; position: relative; }
-        .album:hover { box-shadow: 0 4px 16px -6px rgba(0,0,0,.15); }
-        .cover { transition: transform .15s; }
-        .album:hover .cover { transform: scale(1.04) rotate(-2deg); }
-        .album > a { position: absolute; inset: 0; z-index: 10; }
-        .album > .pointer-events-none { pointer-events: none; }
-    </style>
+<section id="music" class="section">
+    <SectionHeading title="CD collection" ja="音楽" />
+    <ul>
+        {albums.map((album) => (
+            <li>
+                <a href={album.link} target="_blank" rel="noopener noreferrer">
+                    <span class="cover doors">
+                        <img src={album.coverUrl} alt="" width="200" height="200" loading="lazy" decoding="async" />
+                    </span>
+                    <span class="title">{album.title}</span>
+                    <span class="muted artist">{album.artist}, {album.year}</span>
+                </a>
+            </li>
+        ))}
+    </ul>
 </section>
+
+<style>
+    ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 32px 24px;
+    }
+
+    a,
+    .title,
+    .artist { display: block; }
+
+    .cover {
+        display: block;
+        aspect-ratio: 1;
+        border: 1px solid var(--line);
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .title { margin-top: 12px; font-weight: 500; }
+    .artist { font-size: 14px; }
+</style>

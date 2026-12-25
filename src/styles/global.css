@@ -1,15 +1,22 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-@plugin "@tailwindcss/forms";
 
-@theme {
-	--font-serif: "Playfair Display", sans-serif;
-}
-
+/* Design: dark, one Yamanote-green accent, Geist, faint Japanese behind headings. */
 :root {
-	font-family: Inter, sans-serif;
-	font-feature-settings: 'liga' 1, 'calt' 1; /* fix for Chrome */
+	--bg: #161616;
+	--panel: #1f1f20;
+	--line: #323234;
+	--ink: #ecebe7;
+	--mute: #a5a29c;
+	--ghost: #222221;
+	--led: #a6f25c;
+	--line-green: #80c241;
+	--sans: "Geist Variable", "Hiragino Sans", sans-serif;
+	--mono: "Geist Mono Variable", ui-monospace, monospace;
+	--jp: "Noto Sans JP", "Hiragino Sans", sans-serif;
 
+	/* Easing curves: ease-out for things arriving, ease-in-out for things moving
+	   on screen. Nothing overshoots. */
 	--ease-in-quad: cubic-bezier(.55, .085, .68, .53);
 	--ease-in-cubic: cubic-bezier(.550, .055, .675, .19);
 	--ease-in-quart: cubic-bezier(.895, .03, .685, .22);
@@ -30,38 +37,240 @@
 	--ease-in-out-quint: cubic-bezier(.86, 0, .07, 1);
 	--ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
 	--ease-in-out-circ: cubic-bezier(.785, .135, .15, .86);
+	color-scheme: dark;
 }
 
-@supports (font-variation-settings: normal) {
-	:root { font-family: InterVariable, sans-serif; }
+html {
+	background: var(--bg);
+	scroll-behavior: smooth;
+	-webkit-font-smoothing: antialiased;
 }
 
-.astro-code,
-.astro-code span {
-	box-shadow: none;
+body {
+	background: var(--bg);
+	color: var(--ink);
+	font: 18px/1.65 var(--sans);
 }
 
-/* View Transition custom animations */
-@supports (view-transition-name: root) {
-	::view-transition-group(post-title),
-	::view-transition-group(post-date) {
-		animation-duration: 0.5s;
-		animation-timing-function: var(--ease-out-quart);
+a:focus-visible,
+button:focus-visible {
+	outline: 2px solid var(--led);
+	outline-offset: 4px;
+}
+
+h1, h2, h3 {
+	font-weight: 600;
+	letter-spacing: -.025em;
+	line-height: 1.2;
+}
+
+h2 { font-size: 28px; }
+h3 { font-size: 24px; }
+
+.muted { color: var(--mute); }
+
+.page {
+	/* own stacking context, so the faint kanji sit above the page background */
+	position: relative;
+	z-index: 0;
+	width: 100%;
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 0 20px;
+}
+
+/* Entrance: a short rise and fade, 60ms apart */
+.enter {
+	animation: enter .4s var(--ease-out-cubic) both;
+	animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes enter {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ---------- reveal on scroll (see DefaultLayout); visible without script ---------- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-reveal] {
+		opacity: 0;
+		transform: translateY(12px);
+		transition: opacity .3s var(--ease-out-quart), transform .3s var(--ease-out-quart);
 	}
-	::view-transition-old(post-title),
-	::view-transition-old(post-date) {
-		animation: fadeOutScale 0.5s both;
+
+	[data-reveal].in {
+		opacity: 1;
+		transform: none;
 	}
-	::view-transition-new(post-title),
-	::view-transition-new(post-date) {
-		animation: fadeInUp 0.5s both;
-	}
-	@keyframes fadeOutScale {
-		from { opacity: 1; transform: scale(1); }
-		to { opacity: 0; transform: scale(.98); }
-	}
-	@keyframes fadeInUp {
-		from { opacity: 0; transform: translateY(6px); }
-		to { opacity: 1; transform: translateY(0); }
-	}
+}
+
+/* ---------- moving between pages ---------- */
+.seen .enter { animation: none; }
+
+.seen [data-reveal] {
+	opacity: 1;
+	transform: none;
+	transition: none;
+}
+
+/* project pictures zoom between card and page (see ProjectImage) */
+::view-transition-group(*) {
+	animation-duration: .28s;
+	animation-timing-function: var(--ease-in-out-cubic);
+}
+
+/* the rest of the page cross-fades quickly */
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: .14s !important;
+	animation-timing-function: var(--ease-out-quad) !important;
+}
+
+/* the hero pattern is wider than the column */
+body { overflow-x: clip; }
+
+/* ---------- section headings ---------- */
+.kh {
+	position: relative;
+	padding-top: 72px;
+	margin-bottom: 48px;
+}
+
+.kh > h1,
+.kh > h2 {
+	position: relative;
+	z-index: 1;
+}
+
+.kh > h1 { font-size: 48px; }
+
+/* smaller and airier than the heading is wide, dipping just below its baseline */
+.wm {
+	position: absolute;
+	left: 0;
+	bottom: -6px;
+	font: 700 96px/1 var(--jp);
+	letter-spacing: .24em;
+	white-space: nowrap;
+	color: var(--ghost);
+	user-select: none;
+	pointer-events: none;
+}
+
+.section { margin-top: 144px; }
+
+/* ---------- platform-door hovers ----------
+   The outline starts in the middle of the top and bottom edges, runs out to the
+   corners, then down and up the sides until it closes. Leaving plays it backwards. */
+.doors { position: relative; }
+
+.doors::before,
+.doors::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	pointer-events: none;
+}
+
+/* top and bottom */
+.doors::after {
+	background:
+		linear-gradient(var(--led), var(--led)) 50% 0 / 0 2px no-repeat,
+		linear-gradient(var(--led), var(--led)) 50% 100% / 0 2px no-repeat;
+	transition: background-size .26s var(--ease-out-quad) .18s;
+}
+
+/* sides, each growing from both corners */
+.doors::before {
+	background:
+		linear-gradient(var(--led), var(--led)) 0 0 / 2px 0 no-repeat,
+		linear-gradient(var(--led), var(--led)) 100% 0 / 2px 0 no-repeat,
+		linear-gradient(var(--led), var(--led)) 0 100% / 2px 0 no-repeat,
+		linear-gradient(var(--led), var(--led)) 100% 100% / 2px 0 no-repeat;
+	transition: background-size .18s var(--ease-in-quad);
+}
+
+a.doors:hover::after,
+a.doors:focus-visible::after,
+a:hover .doors::after,
+a:focus-visible .doors::after {
+	background-size: 100% 2px, 100% 2px;
+	transition: background-size .26s var(--ease-in-quad);
+}
+
+a.doors:hover::before,
+a.doors:focus-visible::before,
+a:hover .doors::before,
+a:focus-visible .doors::before {
+	/* the extra pixel stops a notch showing where the two halves meet */
+	background-size: 2px calc(50% + 1px), 2px calc(50% + 1px), 2px calc(50% + 1px), 2px calc(50% + 1px);
+	transition: background-size .18s var(--ease-out-quad) .26s;
+}
+
+.underline-doors { position: relative; }
+
+.underline-doors::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -4px;
+	height: 2px;
+	background: var(--led);
+	transform: scaleX(0);
+	transition: transform .25s var(--ease-out-quart);
+}
+
+.underline-doors:hover::after,
+.underline-doors:focus-visible::after,
+.underline-doors[aria-current="page"]::after {
+	transform: none;
+}
+
+.button {
+	display: inline-block;
+	border: 1px solid var(--line);
+	padding: 12px 24px;
+	font: 16px var(--mono);
+}
+
+/* ---------- station number ---------- */
+.num {
+	display: grid;
+	place-items: center;
+	align-content: center;
+	flex: none;
+	width: 48px;
+	height: 48px;
+	border: 4px solid var(--line-green);
+	border-radius: 8px;
+	background: #fff;
+	color: #161616;
+	font: 600 12px/1.15 var(--sans);
+}
+
+.num b {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+/* ---------- long-form pages ---------- */
+.article {
+	max-width: 720px;
+}
+
+@media (max-width: 640px) {
+	body { font-size: 16px; }
+	.section { margin-top: 80px; }
+	.kh { padding-top: 48px; margin-bottom: 32px; }
+	.kh > h1 { font-size: 36px; }
+	.wm { font-size: 68px; bottom: -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	.enter { animation: none; }
+	.doors::before,
+	.doors::after,
+	.underline-doors::after { transition: none !important; }
 }

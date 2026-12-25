@@ -1,19 +1,107 @@
 ---
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
-import HomeLayout from '@/layouts/HomeLayout.astro';
-
-import Hero from '@/components/sections/Hero';
-import Work from '@/components/sections/Work.astro';
-import About from '@/components/sections/About.astro';
-import Contact from '@/components/sections/Contact.astro';
+import DefaultLayout from '@/layouts/DefaultLayout.astro';
+import LedSign from '@/components/LedSign.astro';
+import HeroBackdrop from '@/components/HeroBackdrop.astro';
+import FlapText from '@/components/FlapText.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { featured } from '@/data/projects';
 ---
 
-<HomeLayout
-  title={SITE_TITLE}
-  description={SITE_DESCRIPTION}
->
-	<Hero />
-	<Work />
-	<About />
-	<Contact />
-</HomeLayout>
+<DefaultLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<section class="hero">
+		<HeroBackdrop />
+		<LedSign text="Hi, I’m Darius" />
+		<div class="say">
+			<FlapText lead="Developer and UI designer" rest="building websites, apps and small hardware" delay={2700} />
+		</div>
+	</section>
+
+	<section id="work" class="section">
+		<div data-reveal>
+			<SectionHeading title="Selected work" ja="作品" />
+		</div>
+		<div class="work">
+			{featured.map((project, i) => <ProjectCard project={project} n={i + 1} />)}
+		</div>
+		<div data-reveal>
+			<a class="button doors all" href="/projects">All projects →</a>
+		</div>
+	</section>
+
+	<section id="about" class="section" data-reveal>
+		<SectionHeading title="About" ja="紹介" />
+		<p class="about">
+			I study computer science at the University of Regensburg, where I’m a student representative in FS[i] and look
+			after its web presence.
+		</p>
+		<a class="more underline-doors" href="/about">More about me →</a>
+	</section>
+
+	<section id="contact" class="section" data-reveal>
+		<SectionHeading title="Contact" ja="連絡" />
+		<div class="panel">
+			<p>I’m always interested in hearing about new projects and opportunities.</p>
+			<a class="mail doors" href="mailto:hello@darius-it.me">hello@darius-it.me →</a>
+		</div>
+	</section>
+</DefaultLayout>
+
+<style>
+	.hero {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: min(680px, 72vh);
+		padding: 96px 0;
+	}
+
+	.say { margin-top: 28px; }
+
+	.work {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 64px 40px;
+	}
+
+	.all { margin-top: 56px; }
+
+	.about { max-width: 620px; }
+
+	.more {
+		display: inline-block;
+		margin-top: 20px;
+		font: 16px var(--mono);
+	}
+
+	/* a station board: raised panel under the line colour */
+	.panel {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 32px;
+		border-top: 8px solid var(--line-green);
+		background: var(--panel);
+		padding: 48px;
+	}
+
+	.panel p { max-width: 420px; }
+
+	.mail {
+		border: 1px solid var(--line);
+		padding: 16px 28px;
+		font: 500 20px var(--mono);
+		color: var(--led);
+	}
+
+	@media (max-width: 800px) {
+		.panel { padding: 32px 20px; gap: 24px; }
+		.mail { width: 100%; padding: 14px 12px; font-size: 16px; text-align: center; }
+		.work { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+		.hero { min-height: 0; padding: 56px 0 40px; }
+		.say { margin-top: 24px; }
+	}
+</style>

@@ -1,33 +1,27 @@
 ---
 import DefaultLayout from "@/layouts/DefaultLayout.astro";
-import "@/styles/orchestration.css";
-import Bookshelf from "@/components/sections/Bookshelf.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
 import MusicCollection from "@/components/sections/MusicCollection.astro";
 ---
 
-<DefaultLayout title="About" description="About Me | darius-it">
-	<section class="pb-6 pt-32 px-8 md:px-12 py-24 max-w-2xl mx-auto relative">
-		<div class="orchestration">
-			<h1
-				class="font-serif text-2xl leading-snug mb-8 tracking-tight text-black"
-				style={{"--stagger": 0}}
-			>
-				About.
-			</h1>
-			<p class="text-base text-black/70 mb-6 max-w-xl fade-in-about" style={{"--stagger": 1}}>
-				Hi, I'm Darius, a developer and UI designer specializing in building user-friendly websites and applications. I focus on creating clean, modern designs that are easy to use and navigate.
-				
-			</p>
-			<p class="text-base text-black/70 mb-6 max-w-xl fade-in-about" style={{"--stagger": 1.5}}>
-				Besides development, I enjoy reading books (especially fantasy and sci-fi), exploring new technologies, and working on small hardware projects.
-			</p>
-			<p class="text-base text-black/70 mb-6 max-w-xl fade-in-about" style={{"--stagger": 2}}>
-				Moreover, I enjoy geography (playing GeoGuessr, learning countries on Seterra or watching shows like Jet Lag: The Game) and learning about different cultures. I am a huge fan of Korean and Japanese music, especially Korean R&B/Soul.
-			</p>
-		</div>
-	</section>
+<DefaultLayout title="About | darius-it" description="About Me | darius-it">
+	<SectionHeading as="h1" title="About" ja="紹介" />
 
-	<section class="px-8 md:px-12 max-w-2xl mx-auto pb-28 orchestration" style={{"--stagger": 2.5}}>
-		<MusicCollection compact={true} />
-	</section>
+	<div class="article space-y-6">
+		<p class="enter" style="--i:1">
+			Hi, I'm Darius, a developer and UI designer specializing in building user-friendly websites and applications. I
+			focus on creating clean, modern designs that are easy to use and navigate.
+		</p>
+		<p class="enter muted" style="--i:2">
+			Besides development, I enjoy reading books (especially fantasy and sci-fi), exploring new technologies, and working
+			on small hardware projects.
+		</p>
+		<p class="enter muted" style="--i:3">
+			Moreover, I enjoy geography (playing GeoGuessr, learning countries on Seterra or watching shows like Jet Lag: The
+			Game) and learning about different cultures. I am a huge fan of Korean and Japanese music, especially Korean
+			R&B/Soul.
+		</p>
+	</div>
+
+	<MusicCollection />
 </DefaultLayout>

@@ -1,39 +1,56 @@
-<div
-	class="fixed top-4 inset-x-0 z-50 transition-all duration-300"
->
-	<div class="max-w-2xl mx-auto px-8">
-		<div class="w-full mx-auto">
-			<div
-				class="header relative flex flex-col w-full p-3 px-4 mx-auto bg-zinc-100/60 backdrop-blur-xl backdrop-filter rounded-xl md:rounded-full md:items-center md:justify-between md:flex-row"
-			>
-				<div
-					class="flex flex-row items-center justify-between md:justify-start"
-				>
-					<a
-						class="text-black hover:text-blue-900 gap-4 items-center tracking-tighter inline-flex text-xl transition-colors duration-200"
-						href="/" title="Homepage"
-						data-astro-reload
-					>
-						<span class="font-serif text-xl font-medium">
-							darius-it
-						</span>
-					</a>
-				</div>
-				<nav>
-					<div class="flex items-center space-x-4">          
-						<div class="flex space-x-8">
-							<a href="/about" class="text-sm hover:text-black/70 transition-colors relative group">
-								<span>About</span>
-								<span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-black group-hover:w-full transition-all duration-300"></span>
-							</a>
-							<a href="/vault" class="text-sm hover:text-black/70 transition-colors relative group">
-								<span>Vault</span>
-								<span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-black group-hover:w-full transition-all duration-300"></span>
-							</a>
-						</div>
-					</div>
-				</nav>
-			</div>
+---
+const path = Astro.url.pathname;
+const nav = [
+	{ label: 'work', href: '/#work' },
+	{ label: 'projects', href: '/projects' },
+	{ label: 'about', href: '/about' },
+	{ label: 'vault', href: '/vault' },
+];
+const current = (href: string) => (!href.includes('#') && path.startsWith(href) ? 'page' : undefined);
+---
+
+<header class="page enter" style="--i:0">
+	<div class="bar">
+		<a class="logo" href="/" aria-label="darius-it, home">
+			<svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+				<path d="M16 2 28 9v14l-12 7-12-7V9Z" fill="#a6f25c" />
+				<text x="16" y="21" text-anchor="middle" font-size="14" fill="#161616" lang="ja" style="font-family: var(--jp); font-weight: 700">ダ</text>
+			</svg>
+		</a>
+		<nav aria-label="Main">
+			{nav.map((item) => (
+				<a class="underline-doors" href={item.href} aria-current={current(item.href)}>{item.label}</a>
+			))}
+		</nav>
+		<div class="social">
+			<a class="underline-doors" href="https://github.com/darius-it">github</a>
+			<a class="underline-doors" rel="me" href="https://social.linux.pizza/@darius">mastodon</a>
 		</div>
 	</div>
-</div>
+</header>
+
+<style>
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 32px 0;
+		font: 16px var(--mono);
+	}
+
+	nav,
+	.social {
+		display: flex;
+		gap: 28px;
+	}
+
+	.social { color: var(--mute); }
+
+	@media (max-width: 640px) {
+		.bar { padding: 20px 0; font-size: 15px; }
+		nav { order: 3; width: 100%; gap: 24px; }
+		.social { gap: 16px; }
+	}
+</style>

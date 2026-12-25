@@ -1,46 +1,27 @@
 ---
 import FormattedDate from '@/components/FormattedDate.astro';
-import BaseHead from '@/components/general/BaseHead.astro';
-import Footer from '@/components/layout/Footer.astro';
-import Header from '@/components/layout/Header.astro';
+import DefaultLayout from '@/layouts/DefaultLayout.astro';
 
 const { title, description, pubDate, author } = Astro.props;
 ---
 
-<html lang="en" class="scroll-smooth">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <BaseHead title={title} description={description} />
-    </head>
+<DefaultLayout title={title} description={description}>
+    <article class="article">
+        <h1 style={{ viewTransitionName: 'post-title' }}>{title}</h1>
+        <p class="meta" style={{ viewTransitionName: 'post-date' }}>
+            <FormattedDate date={pubDate} />
+            {author && <span>{` • By ${author}`}</span>}
+        </p>
+        {description && <p class="muted">{description}</p>}
 
-    <body class="bg-zinc-100 min-h-screen flex flex-col 2xl:max-w-screen-xl mx-auto selection:bg-black selection:text-white">
-        <Header />
+        <section class="prose prose-invert max-w-none">
+            <slot />
+        </section>
+    </article>
+</DefaultLayout>
 
-        <main class="flex-grow">
-            <article class="max-w-2xl mx-auto px-8 md:px-12 pt-32 pb-28 relative">
-                <header class="mb-8">
-                    <h1 class="font-serif text-3xl leading-snug mb-2 tracking-tight text-black" style={{ viewTransitionName: 'post-title' }}>{title}</h1>
-                    <div class="text-gray-500 font-light text-sm mb-2" style={{ viewTransitionName: 'post-date' }}>
-                        <time datetime={pubDate}>
-                            <FormattedDate date={pubDate} />
-                        </time>
-                        {author && <span>{` • By ${author}`}</span>}
-                    </div>
-                    {description && <p class="text-gray-500 font-light text-sm mt-2">{description}</p>}
-                </header>
-
-                <section class="prose prose-neutral max-w-none prose-h1:font-serif prose-h2:font-serif prose-h3:font-serif prose-h4:font-serif prose-h5:font-serif prose-h6:font-serif prose-h1:font-normal prose-h2:font-normal prose-h3:font-normal prose-h4:font-normal prose-h5:font-normal prose-h6:font-normal prose-p:my-2 prose-li:my-1 prose-ul:mt-2 prose-ul:mb-2 prose-ol:mt-2 prose-ol:mb-2 prose-blockquote:my-2 prose-blockquote:pl-4 prose-blockquote:border-l-2 prose-blockquote:border-zinc-300 prose-img:my-2 prose-img:rounded prose-table:my-2 prose-th:p-2 prose-td:p-2 prose-pre:bg-white prose-pre:text-black prose-pre:border prose-pre:border-zinc-200 prose-pre:shadow-sm prose-code:bg-white prose-code:text-black prose-code:before:content-none prose-code:after:content-none">
-                    <slot />
-                </section>
-            </article>
-        </main>
-
-        <Footer />
-    </body>
-    <style>
-        h1, h2, h3, h4, h5, h6 {
-            font-family: 'Playfair Display', serif;
-        }
-    </style>
-</html>
+<style>
+    h1 { font-size: 40px; }
+    .meta { margin: 12px 0; font: 14px var(--mono); color: var(--mute); }
+    section { margin-top: 32px; }
+</style>

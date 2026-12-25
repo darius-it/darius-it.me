@@ -1,6 +1,6 @@
 ---
 import DefaultLayout from '@/layouts/DefaultLayout.astro';
-import "@/styles/orchestration.css";
+import SectionHeading from '@/components/SectionHeading.astro';
 
 import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { getCollection } from 'astro:content';
@@ -11,39 +11,24 @@ const posts = (await getCollection('blog')).sort(
 );
 ---
 
-<DefaultLayout 
+<DefaultLayout
 	title={SITE_TITLE}
 	description={SITE_DESCRIPTION}
 >
-	<section class="scroll-mt-24" id="blog">
-		<div class="px-8 md:px-12 py-24 pt-32 max-w-2xl mx-auto">
-			<div class="orchestration">
-				<h2 class="text-2xl tracking-tight font-serif text-black mb-8" style={{"--stagger": 0}}>
-					Blog.
-				</h2>
-				<div class="space-y-6 orchestration">
-					{posts.map((post, index) => (
-						<div
-							style={{"--stagger": index + 1}}
-						>
-							<a
-								href={`/blog/${post.id}/`}
-								class="block group"
-								data-transition
-							>
-								<h3 class="text-xl font-serif text-black group-hover:underline" style={{ viewTransitionName: `post-title-${post.id}` }}>
-									{post.data.title}
-								</h3>
-								<p class="text-gray-600 text-sm mt-1" style={{ viewTransitionName: `post-date-${post.id}` }}>
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</div>
-					))}
-				</div>
+	<SectionHeading as="h1" title="Blog" ja="日記" />
+
+	<div class="space-y-6">
+		{posts.map((post, index) => (
+			<div class="enter" style={`--i:${index + 1}`}>
+				<a href={`/blog/${post.id}/`} class="block" data-transition>
+					<h2 style={{ viewTransitionName: `post-title-${post.id}` }}>{post.data.title}</h2>
+					<p class="muted" style={{ viewTransitionName: `post-date-${post.id}` }}>
+						<FormattedDate date={post.data.pubDate} />
+					</p>
+				</a>
 			</div>
-		</div>
-	</section>
+		))}
+	</div>
 </DefaultLayout>
 
 <script>

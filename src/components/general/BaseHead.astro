@@ -1,10 +1,12 @@
 ---
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+// Split by unicode range, so only the few Japanese glyphs used are downloaded.
+import '@fontsource/noto-sans-jp/700.css';
 import '@/styles/global.css';
 import { SITE_TITLE } from '@/consts';
-
-import "@fontsource/playfair-display";
 
 import { ClientRouter } from "astro:transitions";
 
@@ -22,7 +24,11 @@ const { title, description = "darius-it - Personal Website", image = "/og_image.
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+<meta name="theme-color" content="#161616" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
 	rel="alternate"
@@ -31,10 +37,6 @@ const { title, description = "darius-it - Personal Website", image = "/og_image.
 	href={new URL('rss.xml', Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
-
-<!-- Font preloads -->
-<link rel="preconnect" href="https://rsms.me/">
-<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

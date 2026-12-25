@@ -1,0 +1,134 @@
+---
+// A made-up transit map behind the hero. It draws itself in, then now and
+// again a short train runs along a line and a station lights up. Decorative.
+const lines = [
+	'M-20 120H420L540 240H980L1100 120H1460',
+	'M-20 470H260L420 310H760L920 470H1460',
+	'M620-20V180L760 320V620',
+	'M1240-20V300L1120 420V620',
+	// the loop line
+	'M330 200H1070A150 150 0 0 1 1070 500H330A150 150 0 0 1 330 200Z',
+];
+
+const stations = [
+	[180, 120], [420, 120], [540, 240], [980, 240], [1100, 120], [260, 470],
+	[760, 310], [920, 470], [620, 180], [1240, 300], [330, 500], [1070, 200],
+];
+
+// which lines get a passing train, and when (seconds): long gaps between runs
+const trains = [
+	{ line: 0, delay: 4, every: 17 },
+	{ line: 4, delay: 8, every: 23 },
+	{ line: 1, delay: 13, every: 19 },
+];
+
+// stations that light up now and then
+const blinks: Record<number, number> = { 1: 5, 6: 11, 9: 16, 3: 21 };
+---
+
+<div class="backdrop" aria-hidden="true">
+	<svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
+		{lines.map((d, i) => (
+			<path class="line" d={d} pathLength="1" style={`--i:${i}`} />
+		))}
+		{trains.map(({ line, delay, every }) => (
+			<path class="train" d={lines[line]} pathLength="1" style={`animation-delay:${delay}s; animation-duration:${every}s`} />
+		))}
+		{stations.map(([cx, cy], i) => (
+			<circle
+				class:list={['station', { blink: i in blinks }]}
+				cx={cx}
+				cy={cy}
+				r="6"
+				style={`--i:${i}; --blink:${blinks[i] ?? 0}s`}
+			/>
+		))}
+	</svg>
+</div>
+
+<style>
+	.backdrop {
+		position: absolute;
+		z-index: -1;
+		top: -40px;
+		bottom: -40px;
+		left: 50%;
+		width: 100vw;
+		transform: translateX(-50%);
+		overflow: hidden;
+		pointer-events: none;
+		mask-image: linear-gradient(transparent, #000 18%, #000 78%, transparent);
+	}
+
+	svg {
+		width: 100%;
+		height: 100%;
+	}
+
+	.line {
+		stroke: #2c2c2b;
+		stroke-width: 1.5;
+		stroke-dasharray: 1;
+		animation: draw 1.6s var(--ease-in-out-cubic) calc(var(--i) * .1s) both;
+	}
+
+	@keyframes draw {
+		from { stroke-dashoffset: 1; }
+		to { stroke-dashoffset: 0; }
+	}
+
+	.station {
+		fill: var(--bg);
+		stroke: #3a3a39;
+		stroke-width: 1.5;
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: appear .4s var(--ease-out-cubic) calc(var(--i) * .06s + .8s) both;
+	}
+
+	@keyframes appear {
+		from { opacity: 0; transform: scale(.6); }
+		to { opacity: 1; transform: scale(1); }
+	}
+
+	.station.blink {
+		animation:
+			appear .4s var(--ease-out-cubic) calc(var(--i) * .06s + .8s) both,
+			light 24s ease var(--blink) infinite;
+	}
+
+	@keyframes light {
+		0%, 8%, 100% { stroke: #3a3a39; }
+		2%, 5% { stroke: var(--line-green); }
+	}
+
+	/* a short dash that crosses its line, then waits out the rest of the cycle */
+	.train {
+		stroke: var(--line-green);
+		stroke-width: 2;
+		stroke-dasharray: .04 2;
+		stroke-dashoffset: .04;
+		opacity: 0;
+		animation-name: run;
+		animation-timing-function: linear;
+		animation-iteration-count: infinite;
+	}
+
+	@keyframes run {
+		0% { stroke-dashoffset: .04; opacity: .7; }
+		45% { stroke-dashoffset: -1; opacity: .7; }
+		45.1%, 100% { stroke-dashoffset: -1; opacity: 0; }
+	}
+
+	/* already drawn when returning from another page */
+	:global(.seen) .line,
+	:global(.seen) .station { animation: none; }
+	:global(.seen) .station.blink { animation: light 24s ease var(--blink) infinite; }
+
+	@media (prefers-reduced-motion: reduce) {
+		.line,
+		.station,
+		.station.blink { animation: none; }
+		.train { display: none; }
+	}
+</style>

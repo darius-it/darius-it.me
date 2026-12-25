@@ -1,0 +1,15 @@
+---
+interface Props {
+	title: string;
+	/** Decorative Japanese behind the heading. */
+	ja: string;
+	as?: 'h1' | 'h2';
+}
+
+const { title, ja, as: Tag = 'h2' } = Astro.props;
+---
+
+<div class="kh">
+	<span class="wm" lang="ja" aria-hidden="true">{ja}</span>
+	<Tag>{title}</Tag>
+</div>

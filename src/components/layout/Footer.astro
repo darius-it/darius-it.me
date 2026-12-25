@@ -1,8 +1,115 @@
-<footer class="overflow-hidden">
-	<div class="px-8 md:px-12 py-8 max-w-xl mx-auto border-t border-gray-200">
-		<nav class="flex flex-col justify-between lg:flex-row -mx-12">
-			<p class="text-xs text-gray-500">© 2026 darius-it.</p>
-			<p class="text-xs">Made with ❤️ in Germany.</p>
-		</nav>
+---
+// Import the one icon: the package's index makes the dev server load every icon.
+import Github from '@lucide/astro/icons/github';
+import MastodonIcon from '@/components/icons/MastodonIcon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="page footer">
+	<div class="line">
+		<p>© {year} darius-it. Made in Germany.</p>
+		<div class="links">
+			<a class="underline-doors" href="mailto:hello@darius-it.me">hello@darius-it.me</a>
+			<a class="icon" href="https://github.com/darius-it" aria-label="GitHub">
+				<Github size={20} aria-hidden="true" />
+			</a>
+			<a class="icon" rel="me" href="https://social.linux.pizza/@darius" aria-label="Mastodon">
+				<MastodonIcon class="mastodon" />
+			</a>
+		</div>
+	</div>
+	{/* a slim strip of the sign's dot grid, with "Darius" faintly lit along it */}
+	<div class="band" aria-hidden="true">
+		<span lang="ja">{'ダリウス・'.repeat(12)}</span>
 	</div>
 </footer>
+
+<style>
+	.footer { margin-top: 96px; }
+
+	.line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 24px;
+		border-top: 1px solid var(--line);
+		padding-top: 24px;
+		font: 14px var(--mono);
+		color: var(--mute);
+	}
+
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
+
+	.icon {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		transition: color .2s var(--ease-out-quad);
+	}
+
+	.icon:hover,
+	.links a:hover { color: var(--ink); }
+
+	.icon :global(.mastodon) {
+		width: 19px;
+		height: 19px;
+		fill: currentColor;
+	}
+
+	.band {
+		--pitch: 4px;
+		position: relative;
+		height: 56px;
+		margin: 24px 0 32px;
+		overflow: hidden;
+		user-select: none;
+	}
+
+	/* the unlit dots travel with the letters, so the two never drift apart */
+	.band span::before,
+	.band span {
+		background: radial-gradient(circle at center, var(--dot) 34%, transparent 42%) 0 0 / var(--pitch) var(--pitch);
+	}
+
+	.band span::before {
+		--dot: #ffffff17;
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	/* the letters are the same grid, a little brighter */
+	.band span {
+		--dot: #ffffff4d;
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: max-content;
+		/* every character is exactly 40px wide, so one "ダリウス・" is 200px */
+		font: 700 40px/56px var(--jp);
+		letter-spacing: 0;
+		white-space: nowrap;
+		color: transparent;
+		-webkit-background-clip: text;
+		background-clip: text;
+		/* one repeat (200px) per loop, so the seam is invisible */
+		animation: ticker 16s linear infinite;
+		will-change: transform;
+	}
+
+	@keyframes ticker {
+		to { transform: translateX(-200px); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.band span { animation: none; }
+	}
+</style>

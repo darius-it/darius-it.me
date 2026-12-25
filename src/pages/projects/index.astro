@@ -1,0 +1,188 @@
+---
+import DefaultLayout from '@/layouts/DefaultLayout.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import StationNumber from '@/components/StationNumber.astro';
+import { featured, others, older } from '@/data/projects';
+
+const all = [...featured, ...others];
+---
+
+<DefaultLayout title="Projects | darius-it" description="All projects by darius-it">
+	<SectionHeading as="h1" title="All projects" ja="全作品" />
+
+	<ul class="list">
+		{all.map((project, i) => {
+			const Tag = project.href ? 'a' : 'div';
+			return (
+				<li data-reveal>
+					<Tag
+						class="row"
+						href={project.href}
+						data-preview={project.preview}
+						tabindex={project.preview ? 0 : undefined}
+					>
+						<StationNumber n={i + 1} />
+						<div class="text">
+							<h2>{project.title}</h2>
+							<p class="muted">{project.description}</p>
+							{/* touch screens have no cursor to follow, so the picture sits in the row */}
+							{project.preview && <img class="inline" src={project.preview} alt="" loading="lazy" />}
+						</div>
+						<span class="meta">{project.stack}{project.note && <em>{project.note}</em>}</span>
+						<span class="meta year">{project.year}{project.href && ' →'}</span>
+					</Tag>
+				</li>
+			);
+		})}
+	</ul>
+
+	<img class="follower" alt="" aria-hidden="true" />
+
+	<section class="section" data-reveal>
+		<SectionHeading title="Older projects" ja="過去" />
+		<p class="muted intro">Things I built before these, kept short on purpose.</p>
+		<dl>
+			{older.map((group) => (
+				<div class="group">
+					<dt>{group.years}</dt>
+					<dd>
+						<ul>
+							{group.items.map((item) => <li>{item}</li>)}
+						</ul>
+					</dd>
+				</div>
+			))}
+		</dl>
+	</section>
+</DefaultLayout>
+
+<script>
+	// A screenshot that trails the cursor over rows with nothing to open.
+	document.addEventListener('astro:page-load', () => {
+		const image = document.querySelector<HTMLImageElement>('.follower');
+		if (!image) return;
+
+		const place = (x: number, y: number) => {
+			const width = image.offsetWidth;
+			const height = image.offsetHeight;
+			// stay on screen: flip to the left of the cursor near the right edge
+			const left = x + 24 + width > window.innerWidth ? x - width - 24 : x + 24;
+			const top = Math.min(Math.max(y - height / 2, 8), window.innerHeight - height - 8);
+			image.style.translate = `${left}px ${top}px`;
+		};
+
+		document.querySelectorAll<HTMLElement>('.row[data-preview]').forEach((row) => {
+			const show = () => {
+				image.src = row.dataset.preview!;
+				image.classList.add('shown');
+			};
+			const hide = () => image.classList.remove('shown');
+
+			row.addEventListener('pointerenter', (e) => {
+				if (e.pointerType === 'touch') return;
+				show();
+				place(e.clientX, e.clientY);
+			});
+			row.addEventListener('pointermove', (e) => place(e.clientX, e.clientY));
+			row.addEventListener('pointerleave', hide);
+			row.addEventListener('focus', () => {
+				if (!row.matches(':focus-visible')) return;
+				show();
+				const box = row.getBoundingClientRect();
+				place(box.left + box.width / 2, box.top + box.height / 2);
+			});
+			row.addEventListener('blur', hide);
+		});
+	});
+</script>
+
+<style>
+	/* rows reach 16px past the text column so the hover surface has room */
+	.list { margin: 0 -16px; }
+
+	.row {
+		display: grid;
+		grid-template-columns: 48px minmax(0, 1fr) 220px 80px;
+		gap: 24px;
+		align-items: center;
+		padding: 24px 16px;
+		border-top: 1px solid var(--line);
+		transition: background-color .2s var(--ease-out-quad), box-shadow .2s var(--ease-out-quad);
+	}
+
+	/* a quiet raise: lighter surface and a soft shadow */
+	a.row:hover,
+	a.row:focus-visible,
+	.row[data-preview]:hover,
+	.row[data-preview]:focus-visible {
+		background: var(--panel);
+		box-shadow: 0 8px 24px #0006;
+	}
+
+	h2 { font-size: 22px; }
+
+	.text p { font-size: 16px; }
+
+	.meta {
+		font: 14px var(--mono);
+		color: var(--mute);
+	}
+
+	em {
+		display: block;
+		width: max-content;
+		margin-top: 6px;
+		border: 1px solid var(--line);
+		padding: 0 8px;
+		font-style: normal;
+		font-size: 12px;
+	}
+
+	.year { text-align: right; }
+
+	.inline { display: none; }
+
+	.follower {
+		position: fixed;
+		z-index: 20;
+		top: 0;
+		left: 0;
+		width: 360px;
+		border: 1px solid var(--line);
+		box-shadow: 0 16px 40px #000a;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity .2s var(--ease-out-quad), translate .18s var(--ease-out-quart);
+	}
+
+	.follower.shown { opacity: 1; }
+
+	.intro { margin-top: -24px; margin-bottom: 32px; }
+
+	.group {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		padding: 20px 0;
+		border-top: 1px solid var(--line);
+		color: var(--mute);
+		font-size: 16px;
+	}
+
+	dt { font-family: var(--mono); }
+
+	@media (hover: none) {
+		.follower { display: none; }
+		.inline { display: block; width: 100%; max-width: 360px; margin-top: 12px; }
+	}
+
+	@media (max-width: 800px) {
+		.row { grid-template-columns: 48px minmax(0, 1fr); gap: 8px 16px; }
+		.meta { grid-column: 2; }
+		.year { text-align: left; }
+		.group { grid-template-columns: 64px minmax(0, 1fr); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.follower { transition: none; }
+	}
+</style>

@@ -1,0 +1,234 @@
+---
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<h1 class="sr-only">{text}</h1>
+<button type="button" class="sign" data-led={text} aria-label="Replay the train animation">
+	{/* frosts whatever runs behind the sign, so the letters stay readable */}
+	<span class="veil" aria-hidden="true"></span>
+	<canvas aria-hidden="true"></canvas>
+</button>
+
+<style>
+	.sign {
+		position: relative;
+		display: block;
+		width: 100%;
+		cursor: pointer;
+	}
+
+	.veil {
+		position: absolute;
+		z-index: -1;
+		inset: -28px -40px;
+		background: #161616b3;
+		backdrop-filter: blur(6px);
+		/* feathered on all four sides, so there is no visible box */
+		mask-image:
+			linear-gradient(90deg, transparent, #000 48px, #000 60%, transparent 92%),
+			linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+		mask-composite: intersect;
+		animation: fade .5s var(--ease-out-quart) .9s both;
+	}
+
+	@keyframes fade {
+		from { opacity: 0; }
+	}
+
+	/* stay inside the page margin, or phones gain sideways scroll */
+	@media (max-width: 640px) {
+		.veil { inset: -24px -20px; }
+	}
+
+	:global(.seen) .veil { animation: none; }
+
+	/* unlit dots, fading out instead of ending in a box */
+	.sign::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at center, #ffffff14 36%, transparent 40%) 0 0 / var(--pitch, 8px) var(--pitch, 8px);
+		mask-image: linear-gradient(90deg, #000 55%, transparent);
+		/* opens once the map lines are mostly drawn */
+		animation: open .5s var(--ease-out-quart) .9s both;
+	}
+
+	@keyframes open {
+		from { opacity: 0; transform: scaleY(.9); }
+		to { opacity: 1; transform: none; }
+	}
+
+	:global(.seen) .sign::before { animation: none; }
+
+	@media (prefers-reduced-motion: reduce) {
+		.sign::before { animation: none; }
+	}
+
+	canvas {
+		position: relative;
+		display: block;
+		/* reserves the 160 x 24 grid before the script draws */
+		width: 100%;
+		height: auto;
+		aspect-ratio: 160 / 24;
+	}
+</style>
+
+<script>
+	// A dot-matrix sign: a train crosses once and leaves the greeting behind it.
+	const ROWS = 24;
+	const TRAIN = 104; // length of the two-car train, in dots
+	const SECONDS = 1.8; // for the train to cross
+	const ENTER = 1200; // ms before the train sets off on page load
+	// Dots across the sign. More dots means smaller lettering.
+	const COLS = 160;
+	const COLORS = ['', '#a6f25c', '#ffb95c', '#eef2ea'];
+
+	/** Colour index of the train at (x, y), 0 for unlit. */
+	function train(x: number, y: number) {
+		const u = x % 53;
+		if (x < 0 || x >= TRAIN) return 0;
+		if (u > 49) return y === 15 ? 3 : 0; // coupling
+		if (y < 5 || y > 21) return 0;
+		if (y >= 20) return (u >= 5 && u <= 11) || (u >= 38 && u <= 44) ? 3 : 0; // wheels
+		if ((u === 0 || u === 49) && y < 8) return 0; // rounded roof
+		if (y >= 14 && y <= 16) return 1; // line-colour stripe
+		const door = (u >= 13 && u <= 17) || (u >= 32 && u <= 36);
+		if (y >= 8 && y <= 12) {
+			if (door) return 2;
+			if (u > 2 && u < 47 && u % 6 !== 1) return 0; // windows
+		}
+		return 3;
+	}
+
+	async function setup(sign: HTMLButtonElement) {
+		const canvas = sign.querySelector('canvas')!;
+		const context = canvas.getContext('2d')!;
+		const text = sign.dataset.led!;
+		await document.fonts.load('700 18px "Geist Variable"', text);
+
+		// Rasterise the text once, one pixel per dot.
+		const measure = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+		const font = '700 18px "Geist Variable", sans-serif';
+		measure.font = font;
+		const textWidth = Math.ceil(measure.measureText(text).width);
+
+		let cols = COLS;
+		let pitch = 8;
+		let dots: number[] = [];
+		let elapsed = 0;
+		let frame = 0;
+
+		const layout = () => {
+			const width = sign.clientWidth;
+			// phones get a tighter grid so the greeting stays readable
+			cols = width < 600 ? Math.round(textWidth * 1.2) : COLS;
+			pitch = width / cols;
+			const ratio = window.devicePixelRatio || 1;
+			canvas.width = width * ratio;
+			canvas.height = ROWS * pitch * ratio;
+			canvas.style.aspectRatio = `${cols} / ${ROWS}`;
+			context.setTransform(ratio, 0, 0, ratio, 0, 0);
+			sign.style.setProperty('--pitch', `${pitch}px`);
+
+			const source = document.createElement('canvas');
+			source.width = cols;
+			source.height = ROWS;
+			const draw = source.getContext('2d', { willReadFrequently: true })!;
+			draw.font = font;
+			draw.fillText(text, 0, 18);
+			const pixels = draw.getImageData(0, 0, cols, ROWS).data;
+			// the greeting is white; the last word, the name, is green
+			const nameStart = Math.round(measure.measureText(text.slice(0, text.lastIndexOf(' ') + 1)).width);
+			dots = Array.from({ length: cols * ROWS }, (_, i) => {
+				if (pixels[i * 4 + 3] <= 115) return 0;
+				return i % cols < nameStart ? 3 : 1;
+			});
+		};
+
+		/** CSS cubic-bezier(x1, y1, x2, y2) as a function of time, for the canvas. */
+		const bezier = (x1: number, y1: number, x2: number, y2: number) => (time: number) => {
+			const at = (a: number, b: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u ** 2 * (1 - u) + u ** 3;
+			let low = 0;
+			let high = 1;
+			for (let i = 0; i < 24; i++) {
+				const mid = (low + high) / 2;
+				if (at(x1, x2, mid) < time) low = mid;
+				else high = mid;
+			}
+			return at(y1, y2, low);
+		};
+		const easeInOutCubic = bezier(0.645, 0.045, 0.355, 1); // --ease-in-out-cubic
+
+		const render = (seconds: number) => {
+			const t = Math.min(seconds / SECONDS, 1);
+			const done = t === 1;
+			const head = Math.round(cols - easeInOutCubic(t) * (cols + TRAIN));
+			context.clearRect(0, 0, cols * pitch, ROWS * pitch);
+			for (let colour = 1; colour < COLORS.length; colour++) {
+				context.fillStyle = COLORS[colour];
+				// each colour glows in its own colour; white glows more softly
+				context.shadowColor = COLORS[colour] + (colour === 3 ? '55' : '99');
+				context.shadowBlur = 8 * (window.devicePixelRatio || 1);
+				context.beginPath();
+				for (let y = 0; y < ROWS; y++) {
+					for (let x = 0; x < cols; x++) {
+						let value = 0;
+						if (done) value = dots[y * cols + x];
+						else if (x >= head && x < head + TRAIN) value = train(x - head, y);
+						else if (x >= head + TRAIN - 2) value = dots[y * cols + x];
+						if (value !== colour) continue;
+						const cx = (x + 0.5) * pitch;
+						const cy = (y + 0.5) * pitch;
+						context.moveTo(cx + pitch * 0.4, cy);
+						context.arc(cx, cy, pitch * 0.4, 0, Math.PI * 2);
+					}
+				}
+				context.fill();
+			}
+		};
+
+		const play = (delay = 0) => {
+			cancelAnimationFrame(frame);
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				elapsed = SECONDS;
+				render(elapsed);
+				return;
+			}
+			let start: number | undefined;
+			const step = (now: number) => {
+				if (!sign.isConnected) return;
+				start ??= now + delay;
+				elapsed = Math.max(0, (now - start) / 1000);
+				render(elapsed);
+				if (elapsed < SECONDS) frame = requestAnimationFrame(step);
+			};
+			elapsed = 0;
+			render(0);
+			frame = requestAnimationFrame(step);
+		};
+
+		layout();
+		if (document.documentElement.classList.contains('seen')) {
+			// coming back from another page: show the finished sign, click to replay
+			elapsed = SECONDS;
+			render(elapsed);
+		} else {
+			play(ENTER); // after the map has drawn and the dot grid has opened
+		}
+		sign.addEventListener('click', () => play());
+		new ResizeObserver(() => {
+			layout();
+			render(elapsed);
+		}).observe(sign);
+	}
+
+	// Runs on first load and again after every view transition.
+	document.addEventListener('astro:page-load', () => {
+		document.querySelectorAll<HTMLButtonElement>('[data-led]').forEach(setup);
+	});
+</script>
