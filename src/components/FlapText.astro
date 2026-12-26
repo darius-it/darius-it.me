@@ -65,7 +65,7 @@ const all = [...words(lead, false), ...words(rest, true)];
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 		document.querySelectorAll<HTMLElement>('[data-flap]').forEach((el) => {
-			if (document.documentElement.classList.contains('seen')) {
+			if (document.documentElement.classList.contains('intro-done')) {
 				el.querySelectorAll('i').forEach((tile) => tile.classList.add('on'));
 				return;
 			}

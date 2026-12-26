@@ -44,7 +44,7 @@ const { text } = Astro.props;
 		.veil { inset: -24px -20px; }
 	}
 
-	:global(.seen) .veil { animation: none; }
+	:global(.intro-done) .veil { animation: none; }
 
 	/* unlit dots, fading out instead of ending in a box */
 	.sign::before {
@@ -62,7 +62,7 @@ const { text } = Astro.props;
 		to { opacity: 1; transform: none; }
 	}
 
-	:global(.seen) .sign::before { animation: none; }
+	:global(.intro-done) .sign::before { animation: none; }
 
 	@media (prefers-reduced-motion: reduce) {
 		.sign::before { animation: none; }
@@ -213,7 +213,7 @@ const { text } = Astro.props;
 		};
 
 		layout();
-		if (document.documentElement.classList.contains('seen')) {
+		if (document.documentElement.classList.contains('intro-done')) {
 			// coming back from another page: show the finished sign, click to replay
 			elapsed = SECONDS;
 			render(elapsed);

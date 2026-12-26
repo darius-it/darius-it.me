@@ -121,9 +121,9 @@ const blinks: Record<number, number> = { 1: 5, 6: 11, 9: 16, 3: 21 };
 	}
 
 	/* already drawn when returning from another page */
-	:global(.seen) .line,
-	:global(.seen) .station { animation: none; }
-	:global(.seen) .station.blink { animation: light 24s ease var(--blink) infinite; }
+	:global(.intro-done) .line,
+	:global(.intro-done) .station { animation: none; }
+	:global(.intro-done) .station.blink { animation: light 24s ease var(--blink) infinite; }
 
 	@media (prefers-reduced-motion: reduce) {
 		.line,

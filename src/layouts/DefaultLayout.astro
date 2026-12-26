@@ -20,28 +20,46 @@ const { title, description } = Astro.props;
     <Footer />
 
     <script>
-      // After the first page, skip the entrance animations. A picture that is
-      // zooming between pages must already be visible where it is going, and the
-      // intro should not replay every time someone comes back home.
-      document.addEventListener('astro:after-swap', () => {
-        document.documentElement.classList.add('seen');
-      });
-
       // Only the picture being travelled to or from zooms. The others give up
       // their transition names, or they would be painted on top of it.
       const soloShot = (root: Document, pages: URL[]) => {
         const paths = pages.map((url) => url.pathname.replace(/\/$/, ''));
+        let found = false;
         root.querySelectorAll<HTMLElement>('[data-shot]').forEach((el) => {
-          el.style.viewTransitionName = paths.includes(el.dataset.shot!) ? '' : 'none';
+          const match = paths.includes(el.dataset.shot!);
+          el.style.viewTransitionName = match ? '' : 'none';
+          found ||= match;
         });
+        return found;
       };
-      document.addEventListener('astro:before-preparation', (e) => soloShot(document, [e.from, e.to]));
-      document.addEventListener('astro:before-swap', (e) => soloShot(e.newDocument, [e.from, e.to]));
+
+      // A picture zooms only if it is on both the page being left and the new one.
+      let onOldPage = false;
+      let zooming = false;
+      document.addEventListener('astro:before-preparation', (e) => {
+        onOldPage = soloShot(document, [e.from, e.to]);
+      });
+      document.addEventListener('astro:before-swap', (e) => {
+        zooming = soloShot(e.newDocument, [e.from, e.to]) && onOldPage;
+      });
+
+      // Entrance animations play on every navigation except a zoom, where the
+      // picture has to be visible already at the spot it is travelling to.
+      // The home intro is longer, so it plays only the first time home is shown.
+      let introPlayed = false;
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.classList.toggle('seen', zooming);
+        document.documentElement.classList.toggle('intro-done', introPlayed || zooming);
+      });
 
       // Fade blocks marked data-reveal in as they scroll into view.
       document.addEventListener('astro:page-load', () => {
         // on the home page, anything already visible waits for the sign to finish
-        let hold = document.querySelector('[data-led]') ? 2900 : 0;
+        // (not when arriving further down the page, as with the "work" link)
+        const sign = document.querySelector('[data-led]');
+        const introRunning = !document.documentElement.classList.contains('intro-done');
+        let hold = sign && introRunning && sign.getBoundingClientRect().bottom > 0 ? 2900 : 0;
+        if (sign) introPlayed = true;
         const observer = new IntersectionObserver((entries) => {
           entries
             .filter((entry) => entry.isIntersecting)
